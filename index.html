@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora: USD → ARS (suma fija + tasa)</title>
+  <meta name="description" content="Calculadora simple: suma una cantidad fija en USD, multiplica por la cotización y devuelve pesos." />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    input[type=number]{font-size:16px}
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900">
+  <div class="max-w-2xl mx-auto p-6">
+    <header class="mb-6">
+      <h1 class="text-2xl font-bold">Calculadora simple: USD → ARS</h1>
+      <p class="text-sm text-gray-600">Introduce una cantidad en dólares, se le suma una cantidad fija (ej. 2.30 USD), se multiplica por la cotización y se obtiene el total en pesos.</p>
+    </header>
+
+    <main class="bg-white rounded-xl shadow p-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium">Cantidad en USD (ej: 6.50)</label>
+          <input id="usd" type="text" inputmode="decimal" placeholder="6.50" class="mt-1 w-full rounded-lg border px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium">Suma fija en USD (se suma a la cantidad)</label>
+          <input id="suma" type="text" inputmode="decimal" value="2.30" class="mt-1 w-full rounded-lg border px-3 py-2" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium">Tasa (ARS por 1 USD)</label>
+          <input id="tasa" type="text" inputmode="decimal" value="1325" class="mt-1 w-full rounded-lg border px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium">Resultado (ARS)</label>
+          <input id="resultado" type="text" readonly class="mt-1 w-full rounded-lg border px-3 py-2 bg-gray-50" />
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="calcular" class="px-4 py-2 bg-blue-600 text-white rounded-lg">Calcular</button>
+        <button id="limpiar" class="px-4 py-2 border rounded-lg">Limpiar</button>
+        <button id="copiar" class="px-4 py-2 border rounded-lg ml-auto">Copiar resultado</button>
+      </div>
+
+      <p class="text-sm text-gray-600">Notas: Acepta coma o punto como separador decimal. Ejemplo: <strong>6.50</strong> + <strong>2.30</strong> = <strong>8.80</strong> → 8.80 × 1325 = resultado en pesos.</p>
+    </main>
+
+    <footer class="mt-6 text-xs text-gray-500">Diseñado para GitHub Pages — interfaz en español.</footer>
+  </div>
+
+  <script>
+    // Utilidades
+    const $ = (s) => document.getElementById(s);
+    function parseNumber(str){
+      if (str === null || str === undefined) return NaN;
+      const cleaned = String(str).trim().replace(/\./g, '').replace(/,/g, '.');
+      // El replace de puntos elimina separadores de miles convencionales (si el usuario escribe 1.325)
+      return parseFloat(cleaned);
+    }
+    function formatARS(n){
+      if (!isFinite(n)) return '';
+      return new Intl.NumberFormat('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2}).format(n);
+    }
+
+    // Elementos
+    const inputUsd = $('usd');
+    const inputSuma = $('suma');
+    const inputTasa = $('tasa');
+    const inputResultado = $('resultado');
+    const btnCalcular = $('calcular');
+    const btnLimpiar = $('limpiar');
+    const btnCopiar = $('copiar');
+
+    function calcular(){
+      const usd = parseNumber(inputUsd.value);
+      const suma = parseNumber(inputSuma.value);
+      const tasa = parseNumber(inputTasa.value);
+      if (isNaN(usd)) { alert('Ingresa una cantidad en USD válida.'); inputUsd.focus(); return; }
+      if (isNaN(suma)) { alert('Ingresa la suma fija en USD válida.'); inputSuma.focus(); return; }
+      if (isNaN(tasa)) { alert('Ingresa la tasa (ARS por USD) válida.'); inputTasa.focus(); return; }
+
+      const totalUsd = usd + suma;
+      const totalArs = totalUsd * tasa;
+      inputResultado.value = formatARS(totalArs);
+    }
+
+    btnCalcular.addEventListener('click', calcular);
+    inputUsd.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') calcular(); });
+    inputSuma.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') calcular(); });
+    inputTasa.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') calcular(); });
+
+    btnLimpiar.addEventListener('click', ()=>{
+      inputUsd.value = '';
+      inputResultado.value = '';
+    });
+
+    btnCopiar.addEventListener('click', ()=>{
+      if(!inputResultado.value){ alert('No hay resultado para copiar.'); return; }
+      navigator.clipboard.writeText(inputResultado.value).then(()=>{
+        alert('Resultado copiado al portapapeles: ' + inputResultado.value);
+      }).catch(()=>{
+        alert('No se pudo copiar automáticamente. Seleccioná y copialo manualmente.');
+      });
+    });
+
+    // Sugerencia: valores por defecto de ejemplo
+    inputUsd.placeholder = '6.50';
+  </script>
+</body>
+</html>
